@@ -61,3 +61,5 @@ func (service *Service) BuildSummary() Summary {
 	}
 	return Summary{Zones: zones, TotalPlans: total}
 }
+
+func normalizeStage(stage domain.PlanStage) domain.PlanStage { return domain.ParseStage(string(stage)) }

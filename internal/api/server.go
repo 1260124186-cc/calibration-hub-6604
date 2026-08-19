@@ -53,7 +53,7 @@ func (server *Server) handleDevices(writer http.ResponseWriter, request *http.Re
 
 func (server *Server) handleListPlans(writer http.ResponseWriter, request *http.Request) {
 	plans := server.calibrations.List()
-	plans = report.FilterByStage(plans, request.URL.Query().Get("stage"))
+	plans = report.FilterByStage(plans, string(domain.ParseStage(request.URL.Query().Get("stage"))))
 	plans = report.FilterByDevice(plans, request.URL.Query().Get("device_id"))
 	writeJSON(writer, http.StatusOK, map[string]any{"plans": plans, "count": len(plans)})
 }

@@ -1,8 +1,12 @@
 package domain
 
+import "strings"
+
 func (stage PlanStage) CanRecord() bool {
 	return stage == StageSampling
 }
+
+func ParseStage(value string) PlanStage { return PlanStage(strings.ToLower(strings.TrimSpace(value))) }
 
 func (stage PlanStage) CanReview() bool {
 	return stage == StageReadyForReview

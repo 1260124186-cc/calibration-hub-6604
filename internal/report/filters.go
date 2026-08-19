@@ -7,13 +7,13 @@ import (
 )
 
 func FilterByStage(plans []domain.CalibrationPlan, stage string) []domain.CalibrationPlan {
-	trimmed := strings.TrimSpace(stage)
+	trimmed := strings.ToLower(strings.TrimSpace(stage))
 	if trimmed == "" {
 		return plans
 	}
 	filtered := make([]domain.CalibrationPlan, 0, len(plans))
 	for _, plan := range plans {
-		if string(plan.Stage) == trimmed {
+		if strings.ToLower(string(plan.Stage)) == trimmed {
 			filtered = append(filtered, plan)
 		}
 	}
