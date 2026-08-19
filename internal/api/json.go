@@ -12,9 +12,6 @@ func decodeJSON(request *http.Request, target any) error {
 	if err := decoder.Decode(target); err != nil {
 		return fmt.Errorf("invalid JSON request: %w", err)
 	}
-	if decoder.More() {
-		return fmt.Errorf("request must contain one JSON object")
-	}
 	return nil
 }
 
