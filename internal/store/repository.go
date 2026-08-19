@@ -12,5 +12,6 @@ type Repository interface {
 	SaveObservation(domain.Observation) error
 	ListObservations(string) []domain.Observation
 	SaveReview(domain.Review) error
+	DeleteReview(string) error
 	GetReview(string) (domain.Review, error)
 }

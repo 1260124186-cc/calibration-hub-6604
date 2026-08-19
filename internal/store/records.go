@@ -56,6 +56,16 @@ func (repository *MemoryRepository) GetReview(planID string) (domain.Review, err
 	return review, nil
 }
 
+func (repository *MemoryRepository) DeleteReview(planID string) error {
+	repository.mu.Lock()
+	defer repository.mu.Unlock()
+	if _, exists := repository.reviews[planID]; !exists {
+		return domain.NotFoundError{Resource: "review", ID: planID}
+	}
+	delete(repository.reviews, planID)
+	return nil
+}
+
 func clonePlan(plan domain.CalibrationPlan) domain.CalibrationPlan {
 	plan.Steps = append([]domain.PlanStep(nil), plan.Steps...)
 	return plan

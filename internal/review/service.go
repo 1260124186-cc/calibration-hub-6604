@@ -63,6 +63,7 @@ func (service *Service) Submit(planID string, input SubmitInput) (Outcome, error
 	}
 	updated, err := service.calibration.MoveAfterReview(plan, input.Decision)
 	if err != nil {
+		_ = service.repository.DeleteReview(plan.ID)
 		return Outcome{}, err
 	}
 	return Outcome{Review: review, PlanStage: updated.Stage, MaxAbsDiff: maximum, Violations: violations}, nil

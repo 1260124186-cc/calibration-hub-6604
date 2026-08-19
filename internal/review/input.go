@@ -14,3 +14,10 @@ type Outcome struct {
 	MaxAbsDiff float64          `json:"max_abs_deviation"`
 	Violations []int            `json:"violating_steps"`
 }
+
+func validateSubmitInput(input SubmitInput) error {
+	if input.Reviewer == "" || input.Note == "" {
+		return domain.ValidationError{Field: "review", Message: "reviewer and note are required"}
+	}
+	return nil
+}
