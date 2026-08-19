@@ -103,3 +103,19 @@ func (service *Service) MoveAfterReview(plan domain.CalibrationPlan, decision do
 	}
 	return plan, nil
 }
+
+func (service *Service) RestartSampling(plan domain.CalibrationPlan) (domain.CalibrationPlan, error) {
+	if !plan.Stage.CanReview() {
+		return domain.CalibrationPlan{}, domain.RuleError{Message: "plan is not ready for review"}
+	}
+	if err := service.repository.ClearObservations(plan.ID); err != nil {
+		return domain.CalibrationPlan{}, err
+	}
+	plan.Stage = domain.StageSampling
+	plan.UpdatedAt = service.now().UTC()
+	plan.Revision++
+	if err := service.repository.UpdatePlan(plan); err != nil {
+		return domain.CalibrationPlan{}, err
+	}
+	return plan, nil
+}

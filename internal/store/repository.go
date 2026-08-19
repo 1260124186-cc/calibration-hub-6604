@@ -11,6 +11,7 @@ type Repository interface {
 	ListDevices() []domain.DeviceProfile
 	SaveObservation(domain.Observation) error
 	ListObservations(string) []domain.Observation
+	ClearObservations(string) error
 	SaveReview(domain.Review) error
 	GetReview(string) (domain.Review, error)
 }

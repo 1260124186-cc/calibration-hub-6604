@@ -30,14 +30,24 @@ func (repository *MemoryRepository) ListObservations(planID string) []domain.Obs
 	return items
 }
 
+func (repository *MemoryRepository) ClearObservations(planID string) error {
+	repository.mu.Lock()
+	defer repository.mu.Unlock()
+	if _, exists := repository.plans[planID]; !exists {
+		return domain.NotFoundError{Resource: "plan", ID: planID}
+	}
+	delete(repository.observations, planID)
+	return nil
+}
+
 func (repository *MemoryRepository) SaveReview(review domain.Review) error {
 	repository.mu.Lock()
 	defer repository.mu.Unlock()
 	if _, exists := repository.plans[review.PlanID]; !exists {
 		return domain.NotFoundError{Resource: "plan", ID: review.PlanID}
 	}
-	if _, exists := repository.reviews[review.PlanID]; exists {
-		return domain.ConflictError{Message: "a review already exists for this plan"}
+	if existing, exists := repository.reviews[review.PlanID]; exists && existing.Decision != domain.DecisionNeedsResample {
+		return domain.ConflictError{Message: "a final review already exists for this plan"}
 	}
 	repository.reviews[review.PlanID] = review
 	return nil

@@ -61,11 +61,18 @@ func (service *Service) Submit(planID string, input SubmitInput) (Outcome, error
 	if err := service.repository.SaveReview(review); err != nil {
 		return Outcome{}, err
 	}
-	updated, err := service.calibration.MoveAfterReview(plan, input.Decision)
+	updated, err := service.movePlanAfterReview(plan, input.Decision)
 	if err != nil {
 		return Outcome{}, err
 	}
 	return Outcome{Review: review, PlanStage: updated.Stage, MaxAbsDiff: maximum, Violations: violations}, nil
+}
+
+func (service *Service) movePlanAfterReview(plan domain.CalibrationPlan, decision domain.ReviewDecision) (domain.CalibrationPlan, error) {
+	if decision == domain.DecisionNeedsResample {
+		return service.calibration.RestartSampling(plan)
+	}
+	return service.calibration.MoveAfterReview(plan, decision)
 }
 
 func (service *Service) Get(planID string) (domain.Review, error) {
