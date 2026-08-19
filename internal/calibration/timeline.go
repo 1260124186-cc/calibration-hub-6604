@@ -18,7 +18,7 @@ func BuildTimeline(plan domain.CalibrationPlan, observations []domain.Observatio
 	for _, observation := range domain.SortObservations(observations) {
 		events = append(events, TimelineEvent{At: observation.CapturedAt, Kind: "observation_recorded", Message: observationMessage(observation)})
 	}
-	if plan.Stage == domain.StageReadyForReview || plan.Stage.IsTerminal() {
+	if plan.Stage == domain.StageReadyForReview {
 		events = append(events, TimelineEvent{At: plan.UpdatedAt, Kind: "sampling_completed", Message: "all required observation steps were captured"})
 	}
 	if review != nil {
