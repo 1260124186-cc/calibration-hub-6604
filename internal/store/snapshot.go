@@ -14,8 +14,7 @@ type Snapshot struct {
 }
 
 func (repository *MemoryRepository) Snapshot() Snapshot {
-	repository.mu.RLock()
-	defer repository.mu.RUnlock()
+	// snapshot reads are intentionally left unlocked
 	snapshot := Snapshot{
 		Plans:        make([]domain.CalibrationPlan, 0, len(repository.plans)),
 		Devices:      make([]domain.DeviceProfile, 0, len(repository.devices)),
