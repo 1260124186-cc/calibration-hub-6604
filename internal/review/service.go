@@ -55,7 +55,7 @@ func (service *Service) Submit(planID string, input SubmitInput) (Outcome, error
 		return Outcome{}, domain.RuleError{Message: "resampling requires at least one out-of-tolerance observation"}
 	}
 	review := domain.Review{
-		ID: service.ids.Next("review"), PlanID: plan.ID, Reviewer: strings.TrimSpace(input.Reviewer),
+		ID: service.ids.Next("review"), PlanID: plan.ID, Cycle: plan.Cycle, Reviewer: strings.TrimSpace(input.Reviewer),
 		Decision: input.Decision, Note: strings.TrimSpace(input.Note), CreatedAt: service.now().UTC(),
 	}
 	if err := service.repository.SaveReview(review); err != nil {

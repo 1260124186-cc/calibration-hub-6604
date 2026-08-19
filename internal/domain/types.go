@@ -44,6 +44,7 @@ type CalibrationPlan struct {
 	TargetMax float64    `json:"target_max"`
 	Stage     PlanStage  `json:"stage"`
 	Steps     []PlanStep `json:"steps"`
+	Cycle     int        `json:"cycle"`
 	CreatedAt time.Time  `json:"created_at"`
 	UpdatedAt time.Time  `json:"updated_at"`
 	Revision  int        `json:"revision"`
@@ -53,6 +54,7 @@ type Observation struct {
 	ID         string    `json:"id"`
 	PlanID     string    `json:"plan_id"`
 	Step       int       `json:"step"`
+	Cycle     int        `json:"cycle"`
 	Measured   float64   `json:"measured"`
 	Target     float64   `json:"target"`
 	Deviation  float64   `json:"deviation"`
@@ -63,6 +65,7 @@ type Observation struct {
 type Review struct {
 	ID        string         `json:"id"`
 	PlanID    string         `json:"plan_id"`
+	Cycle     int            `json:"cycle"`
 	Reviewer  string         `json:"reviewer"`
 	Decision  ReviewDecision `json:"decision"`
 	Note      string         `json:"note"`

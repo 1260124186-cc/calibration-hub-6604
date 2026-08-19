@@ -31,8 +31,15 @@ func (repository *MemoryRepository) Snapshot() Snapshot {
 	for planID, observations := range repository.observations {
 		snapshot.Observations[planID] = append([]domain.Observation(nil), observations...)
 	}
-	for planID, review := range repository.reviews {
-		snapshot.Reviews[planID] = review
+	for planID, records := range repository.reviews {
+		// 仅导出当前采样周期的复核，历史复核随周期保留在内存中供追溯
+		cycle := repository.plans[planID].Cycle
+		for _, review := range records {
+			if review.Cycle == cycle {
+				snapshot.Reviews[planID] = review
+				break
+			}
+		}
 	}
 	sort.Slice(snapshot.Plans, func(left, right int) bool { return snapshot.Plans[left].ID < snapshot.Plans[right].ID })
 	sort.Slice(snapshot.Devices, func(left, right int) bool { return snapshot.Devices[left].ID < snapshot.Devices[right].ID })

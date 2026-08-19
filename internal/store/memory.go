@@ -12,7 +12,7 @@ type MemoryRepository struct {
 	plans        map[string]domain.CalibrationPlan
 	devices      map[string]domain.DeviceProfile
 	observations map[string][]domain.Observation
-	reviews      map[string]domain.Review
+	reviews      map[string][]domain.Review
 }
 
 func NewMemoryRepository(devices []domain.DeviceProfile) *MemoryRepository {
@@ -20,7 +20,7 @@ func NewMemoryRepository(devices []domain.DeviceProfile) *MemoryRepository {
 		plans:        map[string]domain.CalibrationPlan{},
 		devices:      map[string]domain.DeviceProfile{},
 		observations: map[string][]domain.Observation{},
-		reviews:      map[string]domain.Review{},
+		reviews:      map[string][]domain.Review{},
 	}
 	for _, device := range devices {
 		if err := device.Validate(); err != nil {

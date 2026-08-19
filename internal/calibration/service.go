@@ -51,7 +51,7 @@ func (service *Service) Create(input CreatePlanInput) (domain.CalibrationPlan, e
 	plan := domain.CalibrationPlan{
 		ID: service.ids.Next("plan"), DeviceID: device.ID, Operator: input.Operator,
 		TargetMin: input.TargetMin, TargetMax: input.TargetMax, Stage: domain.StageSampling,
-		Steps: steps, CreatedAt: now, UpdatedAt: now, Revision: 1,
+		Steps: steps, Cycle: 1, CreatedAt: now, UpdatedAt: now, Revision: 1,
 	}
 	if err := domain.ValidatePlanShape(plan); err != nil {
 		return domain.CalibrationPlan{}, err
@@ -96,6 +96,10 @@ func (service *Service) MoveAfterReview(plan domain.CalibrationPlan, decision do
 		return domain.CalibrationPlan{}, domain.RuleError{Message: "plan is not ready for review"}
 	}
 	plan.Stage = decision.NextStage()
+	// 复采样开启新的采样周期，历史观测与复核保留供追溯
+	if decision == domain.DecisionNeedsResample {
+		plan.Cycle++
+	}
 	plan.UpdatedAt = service.now().UTC()
 	plan.Revision++
 	if err := service.repository.UpdatePlan(plan); err != nil {

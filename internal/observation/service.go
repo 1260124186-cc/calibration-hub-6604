@@ -46,7 +46,7 @@ func (service *Service) Record(planID string, input RecordInput) (Result, error)
 		return Result{}, err
 	}
 	observation := domain.Observation{
-		ID: service.ids.Next("observation"), PlanID: plan.ID, Step: step.Number,
+		ID: service.ids.Next("observation"), PlanID: plan.ID, Step: step.Number, Cycle: plan.Cycle,
 		Measured: input.Measured, Target: step.Target, Deviation: round(input.Measured-step.Target, 4),
 		CapturedBy: strings.TrimSpace(input.CapturedBy), CapturedAt: service.now().UTC(),
 	}
