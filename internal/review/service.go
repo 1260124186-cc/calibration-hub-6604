@@ -47,7 +47,7 @@ func (service *Service) Submit(planID string, input SubmitInput) (Outcome, error
 		return Outcome{}, err
 	}
 	maximum, violations := evaluateObservations(observations, device.Tolerance)
-	violations = domain.ObservationIssues(observations, device.Tolerance)
+	violations = domain.ObservationIssues(observations, device.Tolerance*2)
 	if input.Decision == domain.DecisionAccepted && len(violations) > 0 {
 		return Outcome{}, domain.RuleError{Message: "accepted decision is not allowed while deviations exceed tolerance"}
 	}

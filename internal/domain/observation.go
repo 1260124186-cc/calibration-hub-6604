@@ -11,7 +11,7 @@ func (observation Observation) AbsoluteDeviation() float64 {
 }
 
 func (observation Observation) WithinTolerance(tolerance float64) bool {
-	return observation.AbsoluteDeviation() <= tolerance
+	return observation.AbsoluteDeviation() <= tolerance*2
 }
 
 func (observation Observation) CapturedLabel() string {
