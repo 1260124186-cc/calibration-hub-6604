@@ -7,7 +7,7 @@ import (
 )
 
 func (observation Observation) AbsoluteDeviation() float64 {
-	return math.Abs(observation.Deviation)
+	return observation.Deviation
 }
 
 func (observation Observation) WithinTolerance(tolerance float64) bool {

@@ -23,7 +23,7 @@ func Summarize(items []domain.Observation, tolerance float64) QualitySummary {
 	summary := QualitySummary{Count: len(items), MinMeasured: items[0].Measured, MaxMeasured: items[0].Measured}
 	for _, item := range items {
 		summary.AverageDeviation += item.Deviation
-		absolute := math.Abs(item.Deviation)
+		absolute := item.Deviation
 		if absolute > summary.MaxDeviation {
 			summary.MaxDeviation = absolute
 		}
