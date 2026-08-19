@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "name": "calibration-hub",
+  "summary": "面向实验室传感器校准计划、观测记录和质量复核的 Go 服务",
+  "user_roles": ["实验技术员", "质量负责人", "实验主管"],
+  "entities": ["calibration-plan", "observation", "review", "device-profile"],
+  "workflows": [
+    {
+      "id": "create-plan",
+      "name": "创建校准计划",
+      "actor": "实验技术员",
+      "entry": "POST /api/plans",
+      "steps": ["读取设备画像", "校验范围和步骤", "保存草稿计划"],
+      "success": "返回带待采样步骤的计划",
+      "failure": "未知设备或非法范围返回明确错误",
+      "verification": "创建计划后查询计划详情"
+    },
+    {
+      "id": "record-observation",
+      "name": "记录观测并完成采样",
+      "actor": "实验技术员",
+      "entry": "POST /api/plans/{id}/observations",
+      "steps": ["校验计划阶段", "验证测量值", "写入偏差并推进阶段"],
+      "success": "所有步骤完成后进入待复核",
+      "failure": "重复步骤或超范围读数被拒绝",
+      "verification": "提交每一步观测并查询阶段"
+    },
+    {
+      "id": "review-plan",
+      "name": "质量复核与汇总",
+      "actor": "质量负责人",
+      "entry": "POST /api/plans/{id}/reviews",
+      "steps": ["读取完整观测", "验证结论是否符合偏差", "保存复核并汇总"],
+      "success": "返回最终复核结论和汇总数据",
+      "failure": "未完成采样或不允许的接受结论被拒绝",
+      "verification": "提交复核后查询区域汇总"
+    }
+  ],
+  "module_plan": [
+    {"package": "internal/calibration", "workflow_ids": ["create-plan", "record-observation"]},
+    {"package": "internal/observation", "workflow_ids": ["record-observation"]},
+    {"package": "internal/review", "workflow_ids": ["review-plan"]},
+    {"package": "internal/report", "workflow_ids": ["review-plan"]},
+    {"package": "internal/api", "workflow_ids": ["create-plan", "record-observation", "review-plan"]}
+  ],
+  "interfaces": [
+    {"name": "plan API", "workflow_ids": ["create-plan"]},
+    {"name": "observation API", "workflow_ids": ["record-observation"]},
+    {"name": "review and summary API", "workflow_ids": ["review-plan"]}
+  ]
+}

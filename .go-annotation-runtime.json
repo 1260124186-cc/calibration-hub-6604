@@ -1,0 +1,14 @@
+{
+  "shape": "backend",
+  "service": {
+    "command": "go run ./cmd/server -addr 127.0.0.1:18080",
+    "startup_timeout_seconds": 20,
+    "health": {"url": "http://127.0.0.1:18080/healthz", "method": "GET", "status": 200, "contains": "ok"},
+    "api": {"url": "http://127.0.0.1:18080/api/devices", "method": "GET", "status": 200, "contains": "sensor"}
+  },
+  "workflow_checks": [
+    {"workflow_id": "create-plan", "url": "http://127.0.0.1:18080/api/plans", "method": "POST", "body": "{\"device_id\":\"sensor-alpha\",\"operator\":\"audit\",\"target_min\":10,\"target_max\":20,\"steps\":[12,18]}", "status": 201, "contains": "sampling"},
+    {"workflow_id": "record-observation", "url": "http://127.0.0.1:18080/api/plans/demo-sampling/observations", "method": "POST", "body": "{\"step\":1,\"measured\":12.1,\"captured_by\":\"audit\"}", "status": 201, "contains": "observation"},
+    {"workflow_id": "review-plan", "url": "http://127.0.0.1:18080/api/summary", "method": "GET", "status": 200, "contains": "zones"}
+  ]
+}
