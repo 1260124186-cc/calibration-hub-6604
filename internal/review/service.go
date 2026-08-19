@@ -63,6 +63,8 @@ func (service *Service) Submit(planID string, input SubmitInput) (Outcome, error
 	}
 	updated, err := service.calibration.MoveAfterReview(plan, input.Decision)
 	if err != nil {
+		// 状态切换失败时回滚复核记录，避免重试被"已存在复核记录"门控永久阻塞
+		_ = service.repository.DeleteReview(review.PlanID)
 		return Outcome{}, err
 	}
 	return Outcome{Review: review, PlanStage: updated.Stage, MaxAbsDiff: maximum, Violations: violations}, nil

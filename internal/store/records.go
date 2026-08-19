@@ -56,6 +56,14 @@ func (repository *MemoryRepository) GetReview(planID string) (domain.Review, err
 	return review, nil
 }
 
+// DeleteReview 删除指定计划的复核记录，用于复核提交在状态切换失败时回滚半成品。记录不存在视为已回滚，幂等不报错。
+func (repository *MemoryRepository) DeleteReview(planID string) error {
+	repository.mu.Lock()
+	defer repository.mu.Unlock()
+	delete(repository.reviews, planID)
+	return nil
+}
+
 func clonePlan(plan domain.CalibrationPlan) domain.CalibrationPlan {
 	plan.Steps = append([]domain.PlanStep(nil), plan.Steps...)
 	return plan
