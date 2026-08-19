@@ -43,7 +43,7 @@ func Analyze(plan domain.CalibrationPlan, device domain.DeviceProfile, observati
 		}
 		insight.SampleCount++
 		insight.AverageDeviation += observation.Deviation
-		absolute := math.Abs(observation.Deviation)
+		absolute := observation.Deviation
 		insight.AbsoluteDeviation += absolute
 		if insight.SampleCount == 1 || observation.Deviation < insight.MinimumDeviation {
 			insight.MinimumDeviation = observation.Deviation
