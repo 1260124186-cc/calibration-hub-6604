@@ -12,6 +12,10 @@ func decodeJSON(request *http.Request, target any) error {
 	if err := decoder.Decode(target); err != nil {
 		return fmt.Errorf("invalid JSON request: %w", err)
 	}
+	// 拒绝合法 JSON 之后的残留内容：More 跳过尾随空白，只要还有非空白内容就报错
+	if decoder.More() {
+		return fmt.Errorf("invalid JSON request: unexpected trailing content")
+	}
 	return nil
 }
 
