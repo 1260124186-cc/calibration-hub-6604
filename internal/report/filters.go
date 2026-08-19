@@ -13,7 +13,8 @@ func FilterByStage(plans []domain.CalibrationPlan, stage string) []domain.Calibr
 	}
 	filtered := make([]domain.CalibrationPlan, 0, len(plans))
 	for _, plan := range plans {
-		if string(plan.Stage) == trimmed {
+		// 阶段常量以小写存储，调用方传入的大小写不一致需宽容匹配，但不改变阶段语义
+		if strings.EqualFold(string(plan.Stage), trimmed) {
 			filtered = append(filtered, plan)
 		}
 	}
