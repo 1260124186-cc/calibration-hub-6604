@@ -1,5 +1,9 @@
 package domain
 
+func (stage PlanStage) HasSamplingCompletionEvent() bool {
+	return stage == StageReadyForReview || stage.IsTerminal()
+}
+
 func (stage PlanStage) CanRecord() bool {
 	return stage == StageSampling
 }

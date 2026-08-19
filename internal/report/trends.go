@@ -24,7 +24,7 @@ func BuildDeviceTrends(details []PlanDetail) []DeviceTrend {
 		}
 		trend.PlanCount++
 		trend.AverageSpan += detail.Plan.RangeSpan()
-		if detail.Plan.Stage == domain.StageAccepted {
+		if detail.Plan.Stage == domain.StageAccepted && detail.Plan.Stage.HasSamplingCompletionEvent() {
 			trend.AcceptedCount++
 		}
 		if NeedsAttention(detail) {

@@ -46,7 +46,7 @@ func Recommend(plan domain.CalibrationPlan, insight ObservationInsight) Recommen
 		recommendation.Owners = []string{"质量负责人"}
 		return recommendation
 	}
-	if plan.Stage == domain.StageAccepted {
+	if plan.Stage == domain.StageAccepted && plan.Stage.HasSamplingCompletionEvent() {
 		recommendation.Priority = "low"
 		recommendation.Action = "archive_calibration_evidence"
 		recommendation.Reasons = append(recommendation.Reasons, "计划已被接受，可保留时间线和观测记录")
