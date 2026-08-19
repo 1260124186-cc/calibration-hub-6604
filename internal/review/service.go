@@ -1,6 +1,7 @@
 package review
 
 import (
+	"math"
 	"strings"
 	"time"
 
@@ -46,6 +47,7 @@ func (service *Service) Submit(planID string, input SubmitInput) (Outcome, error
 		return Outcome{}, err
 	}
 	maximum, violations := evaluateObservations(observations, device.Tolerance)
+	violations = domain.ObservationIssues(observations, device.Tolerance)
 	if input.Decision == domain.DecisionAccepted && len(violations) > 0 {
 		return Outcome{}, domain.RuleError{Message: "accepted decision is not allowed while deviations exceed tolerance"}
 	}
@@ -74,7 +76,7 @@ func evaluateObservations(observations []domain.Observation, tolerance float64) 
 	maximum := 0.0
 	violations := []int{}
 	for _, observation := range observations {
-		absolute := observation.Deviation
+		absolute := math.Abs(observation.Deviation)
 		if absolute > maximum {
 			maximum = absolute
 		}
