@@ -42,7 +42,8 @@ func (repository *MemoryRepository) CreatePlan(plan domain.CalibrationPlan) erro
 }
 
 func (repository *MemoryRepository) GetPlan(id string) (domain.CalibrationPlan, error) {
-	// reads are coordinated by callers
+	repository.mu.RLock()
+	defer repository.mu.RUnlock()
 	plan, exists := repository.plans[id]
 	if !exists {
 		return domain.CalibrationPlan{}, domain.NotFoundError{Resource: "plan", ID: id}

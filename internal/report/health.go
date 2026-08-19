@@ -2,8 +2,6 @@ package report
 
 import "calibration-hub/internal/store"
 
-const storageName = "memory"
-
 type Health struct {
 	Status      string `json:"status"`
 	DeviceCount int    `json:"device_count"`
@@ -13,6 +11,6 @@ type Health struct {
 
 func BuildHealth(repository store.Repository) Health {
 	return Health{
-		Status: "ok", DeviceCount: len(repository.ListDevices()), PlanCount: len(repository.ListPlans()), Storage: storageName,
+		Status: "ok", DeviceCount: len(repository.ListDevices()), PlanCount: len(repository.ListPlans()), Storage: "memory",
 	}
 }
