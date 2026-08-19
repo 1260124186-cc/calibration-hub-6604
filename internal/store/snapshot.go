@@ -14,7 +14,9 @@ type Snapshot struct {
 }
 
 func (repository *MemoryRepository) Snapshot() Snapshot {
-	// snapshot reads are intentionally left unlocked
+	// 快照与采样写入并发执行：加读锁，保证遍历期间 map/slice 不被写者原地修改
+	repository.mu.RLock()
+	defer repository.mu.RUnlock()
 	snapshot := Snapshot{
 		Plans:        make([]domain.CalibrationPlan, 0, len(repository.plans)),
 		Devices:      make([]domain.DeviceProfile, 0, len(repository.devices)),

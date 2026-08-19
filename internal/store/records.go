@@ -23,7 +23,9 @@ func (repository *MemoryRepository) SaveObservation(observation domain.Observati
 }
 
 func (repository *MemoryRepository) ListObservations(planID string) []domain.Observation {
-	// observation reads are coordinated by callers
+	// 与采样写入并发：加读锁后再拷贝，避免读到正在 append 的底层数组
+	repository.mu.RLock()
+	defer repository.mu.RUnlock()
 	items := append([]domain.Observation(nil), repository.observations[planID]...)
 	sort.Slice(items, func(left, right int) bool { return items[left].Step < items[right].Step })
 	return items
