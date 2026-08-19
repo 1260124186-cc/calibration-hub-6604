@@ -1,6 +1,7 @@
 package review
 
 import (
+	"math"
 	"strings"
 	"time"
 
@@ -75,7 +76,7 @@ func evaluateObservations(observations []domain.Observation, tolerance float64) 
 	maximum := 0.0
 	violations := []int{}
 	for _, observation := range observations {
-		absolute := observation.Deviation
+		absolute := math.Abs(observation.Deviation)
 		if absolute > maximum {
 			maximum = absolute
 		}
