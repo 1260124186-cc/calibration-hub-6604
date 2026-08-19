@@ -11,6 +11,7 @@ import (
 )
 
 func (server *Server) handleSubmitReview(writer http.ResponseWriter, request *http.Request) {
+	defer request.Body.Close()
 	var input review.SubmitInput
 	if err := decodeJSON(request, &input); err != nil {
 		server.respondError(writer, err)

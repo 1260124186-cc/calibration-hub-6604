@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"net/http"
 
 	"calibration-hub/internal/calibration"
@@ -60,13 +61,17 @@ func (server *Server) handleListPlans(writer http.ResponseWriter, request *http.
 
 func (server *Server) respondError(writer http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
-	if domain.IsClientError(err) {
+	var validation domain.ValidationError
+	var notFound domain.NotFoundError
+	var conflict domain.ConflictError
+	var rule domain.RuleError
+	if errors.As(err, &validation) || errors.As(err, &notFound) || errors.As(err, &conflict) || errors.As(err, &rule) {
 		status = http.StatusBadRequest
 	}
-	if _, ok := err.(domain.NotFoundError); ok {
+	if errors.As(err, &notFound) {
 		status = http.StatusNotFound
 	}
-	if _, ok := err.(domain.ConflictError); ok {
+	if errors.As(err, &conflict) {
 		status = http.StatusConflict
 	}
 	writeJSON(writer, status, map[string]string{"error": err.Error()})

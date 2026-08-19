@@ -8,6 +8,7 @@ import (
 )
 
 func (server *Server) handleRecordObservation(writer http.ResponseWriter, request *http.Request) {
+	defer request.Body.Close()
 	var input observation.RecordInput
 	if err := decodeJSON(request, &input); err != nil {
 		server.respondError(writer, err)
