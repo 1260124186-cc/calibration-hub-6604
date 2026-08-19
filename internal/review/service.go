@@ -46,8 +46,8 @@ func (service *Service) Submit(planID string, input SubmitInput) (Outcome, error
 	if err != nil {
 		return Outcome{}, err
 	}
-	maximum, violations := evaluateObservations(observations, device.Tolerance)
-	violations = domain.ObservationIssues(observations, device.Tolerance*2)
+	maximum := maxAbsoluteDeviation(observations)
+	violations := domain.ObservationIssues(observations, device.Tolerance)
 	if input.Decision == domain.DecisionAccepted && len(violations) > 0 {
 		return Outcome{}, domain.RuleError{Message: "accepted decision is not allowed while deviations exceed tolerance"}
 	}
@@ -72,17 +72,12 @@ func (service *Service) Get(planID string) (domain.Review, error) {
 	return service.repository.GetReview(planID)
 }
 
-func evaluateObservations(observations []domain.Observation, tolerance float64) (float64, []int) {
+func maxAbsoluteDeviation(observations []domain.Observation) float64 {
 	maximum := 0.0
-	violations := []int{}
 	for _, observation := range observations {
-		absolute := math.Abs(observation.Deviation)
-		if absolute > maximum {
+		if absolute := math.Abs(observation.Deviation); absolute > maximum {
 			maximum = absolute
 		}
-		if absolute > tolerance {
-			violations = append(violations, observation.Step)
-		}
 	}
-	return maximum, violations
+	return maximum
 }
