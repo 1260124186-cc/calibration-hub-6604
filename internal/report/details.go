@@ -62,7 +62,7 @@ func NeedsAttention(detail PlanDetail) bool {
 	if detail.Plan.Stage == domain.StageReturned {
 		return true
 	}
-	if detail.Plan.Stage == domain.StageReadyForReview && detail.Quality.MaxDeviation > detail.Device.Tolerance {
+	if detail.Plan.Stage.CanSurfaceAttention() && detail.Quality.MaxDeviation > detail.Device.Tolerance {
 		return true
 	}
 	return detail.Progress.Percent < 100
@@ -72,7 +72,7 @@ func AttentionReason(detail PlanDetail) string {
 	if detail.Plan.Stage == domain.StageReturned {
 		return "quality review returned this calibration plan"
 	}
-	if detail.Plan.Stage == domain.StageReadyForReview && detail.Quality.MaxDeviation > detail.Device.Tolerance {
+	if detail.Plan.Stage.CanSurfaceAttention() && detail.Quality.MaxDeviation > detail.Device.Tolerance {
 		return "at least one captured value exceeds the device tolerance"
 	}
 	if detail.Progress.Percent < 100 {

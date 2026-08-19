@@ -2,6 +2,8 @@ package analytics
 
 import "sort"
 
+import "calibration-hub/internal/domain"
+
 type RiskAssessment struct {
 	Level      string   `json:"level"`
 	Score      int      `json:"score"`
@@ -44,6 +46,10 @@ func AssessRisk(insight ObservationInsight, recommendation Recommendation) RiskA
 	if insight.OutsideTolerance > 0 {
 		assessment.Score += insight.OutsideTolerance * 25
 		assessment.Factors = append(assessment.Factors, "存在超出设备容差的观测")
+	}
+	if insight.Stage == domain.StageAccepted && insight.OutsideTolerance > 0 {
+		assessment.Score += 10
+		assessment.Factors = append(assessment.Factors, "已接受计划出现历史超容差观测")
 	}
 	if insight.Trend == "mixed_drift" {
 		assessment.Score += 15

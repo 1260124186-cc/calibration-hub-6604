@@ -27,7 +27,7 @@ func BuildDeviceTrends(details []PlanDetail) []DeviceTrend {
 		if detail.Plan.Stage == domain.StageAccepted {
 			trend.AcceptedCount++
 		}
-		if NeedsAttention(detail) {
+		if detail.Plan.Stage.CanSurfaceAttention() && NeedsAttention(detail) {
 			trend.AttentionCount++
 		}
 	}
