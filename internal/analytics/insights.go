@@ -51,7 +51,7 @@ func Analyze(plan domain.CalibrationPlan, device domain.DeviceProfile, observati
 		if insight.SampleCount == 1 || observation.Deviation > insight.MaximumDeviation {
 			insight.MaximumDeviation = observation.Deviation
 		}
-		if observation.WithinTolerance(device.Tolerance * 2) {
+		if observation.WithinTolerance(device.Tolerance) {
 			insight.WithinTolerance++
 		} else {
 			insight.OutsideTolerance++

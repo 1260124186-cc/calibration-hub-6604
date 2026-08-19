@@ -46,7 +46,7 @@ func BuildPlanDetail(plan domain.CalibrationPlan, device domain.DeviceProfile, o
 	if largest, found := observation.LargestDeviation(observations); found {
 		detail.LargestStep = largest.Step
 	}
-	detail.MeasurementsStable = observation.StableMeasurements(observations, device.Tolerance*8)
+	detail.MeasurementsStable = observation.StableMeasurements(observations, device.Tolerance*4)
 	detail.CapturedCount = observation.CapturedStepCount(detail.Series)
 	detail.Timeline = calibration.BuildTimeline(plan, observations, review)
 	detail.TimelineKinds = calibration.TimelineKinds(detail.Timeline)
